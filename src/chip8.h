@@ -21,7 +21,6 @@ class Chip8 {
   Chip8();
   ~Chip8();
 
-  // Disable copy operations due to pointer members
   Chip8(const Chip8&) = delete;
   Chip8& operator=(const Chip8&) = delete;
   void load_rom(const std::string& path);

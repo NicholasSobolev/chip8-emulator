@@ -84,10 +84,11 @@ int main(int, char**) {
 
         render_lcd_style(Renderer, chip8.front_buffer, Chip8::WIDTH, Chip8::HEIGHT, SCALE);
         SDL_RenderPresent(Renderer);
-        last_frame_time = current_time;
       } else {
         SDL_Delay(1);
       }
+      
+    last_frame_time = current_time;
     }
 
     chip8.destroy_double_buffer();
