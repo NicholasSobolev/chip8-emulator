@@ -8,46 +8,45 @@
 #include <string>
 #include <random>
 
-
 class Chip8 {
- public:
-  static constexpr uint16_t MEMORY_SIZE = 4096;
-  static constexpr uint16_t FONT_SIZE = 80;
-  static constexpr uint16_t PROGRAM_START = 0x200;
-  static constexpr uint16_t MAX_ROM_SIZE = MEMORY_SIZE - PROGRAM_START;
-  static constexpr int WIDTH = 64;
-  static constexpr int HEIGHT = 32;
+public:
+    static constexpr uint16_t MEMORY_SIZE = 4096;
+    static constexpr uint16_t FONT_SIZE = 80;
+    static constexpr uint16_t PROGRAM_START = 0x200;
+    static constexpr uint16_t MAX_ROM_SIZE = MEMORY_SIZE - PROGRAM_START;
+    static constexpr int WIDTH = 64;
+    static constexpr int HEIGHT = 32;
 
-  Chip8();
-  ~Chip8();
+    Chip8();
+    ~Chip8();
 
-  Chip8(const Chip8&) = delete;
-  Chip8& operator=(const Chip8&) = delete;
-  void load_rom(const std::string& path);
-  void emulate_cycle();
-  void load_font_set();
-  void update_timers();
-  void play_beep();
+    Chip8(const Chip8&) = delete;
+    Chip8& operator=(const Chip8&) = delete;
+    void load_rom(const std::string& path);
+    void emulate_cycle();
+    void load_font_set();
+    void update_timers();
+    void play_beep();
 
-  //input handling
-  void set_key_down(const int key);
-  void set_key_up(const int key);
-  static int get_key(SDL_Scancode scancode);
+    // input handling
+    void set_key_down(const int key);
+    void set_key_up(const int key);
+    static int get_key(SDL_Scancode scancode);
 
-  //display
-  std::array<uint8_t, WIDTH * HEIGHT> gfx{};
-  bool draw_flag{false};
+    // display
+    std::array<uint8_t, WIDTH * HEIGHT> gfx{};
+    bool draw_flag{false};
 
-  //double buffering
-  SDL_Texture* front_buffer{};
-  SDL_Texture* back_buffer{};
-  bool frame_complete{false};
+    // double buffering
+    SDL_Texture* front_buffer{};
+    SDL_Texture* back_buffer{};
+    bool frame_complete{false};
 
-  void init_double_buffer(SDL_Renderer* renderer);
-  void set_frame_complete(bool complete);
-  void destroy_double_buffer();
+    void init_double_buffer(SDL_Renderer* renderer);
+    void set_frame_complete(bool complete);
+    void destroy_double_buffer();
 
- private:
+private:
     std::array<uint8_t, MEMORY_SIZE> memory{};
     std::array<uint8_t, 16> registers{};
     uint16_t index_register{};
@@ -77,4 +76,3 @@ class Chip8 {
     // audio
     SDL_AudioStream* audio_stream;
 };
-
