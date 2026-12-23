@@ -15,7 +15,7 @@
 void renderLcdStyle(SDL_Renderer* renderer, SDL_Texture* texture, int width, int height, int scale);
 
 int main(int argc, char** argv) {
-    std::string romPath{"../roms/Space Invaders [David Winter].ch8"};
+    std::string romPath{"../roms/games/Space Invaders [David Winter].ch8"};
     if (argc > 2) {
         std::cerr << "usage: chip8-emulator [rom]\n";
         return 1;
