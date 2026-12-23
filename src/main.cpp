@@ -8,10 +8,22 @@
 #include <cstddef>
 #include <cstdint>
 #include <utility>
+#include <iostream>
+#include <string>
+#include <exception>
 
 void renderLcdStyle(SDL_Renderer* renderer, SDL_Texture* texture, int width, int height, int scale);
 
-int main(int, char**) {
+int main(int argc, char** argv) {
+    std::string romPath{"../roms/Space Invaders [David Winter].ch8"};
+    if (argc > 2) {
+        std::cerr << "usage: chip8-emulator [rom]\n";
+        return 1;
+    }
+    if (argc == 2) {
+        romPath = argv[1];
+    }
+
     const int SCALE{15};
 
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
@@ -21,7 +33,13 @@ int main(int, char**) {
 
     {
         Chip8 chip8;
-        chip8.loadRom("../roms/Space Invaders [David Winter].ch8");
+        try {
+            chip8.loadRom(romPath);
+        } catch (const std::exception& err) {
+            std::cerr << "Error: " << err.what() << '\n';
+            return 1;
+        }
+
         chip8.initDoubleBuffer(renderer);
 
         const int TARGET_FPS{60};
