@@ -5,6 +5,7 @@
 #include <SDL3/SDL_audio.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <random>
 #include <string>
@@ -59,6 +60,9 @@ private:
     std::array<bool, 16> keyStates{};
 
     uint16_t opcode{};
+
+    // addresses are 12 bits, so anything past 0xFFF wraps back to 0x000
+    uint8_t& memoryAt(std::size_t address);
 
     // font and opcode helpers
     void fetchOpcode();

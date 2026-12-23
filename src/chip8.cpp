@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <random>
@@ -87,8 +88,12 @@ void Chip8::emulateCycle() {
     decodeAndExecute();
 }
 
+uint8_t& Chip8::memoryAt(std::size_t address) {
+    return memory[address & 0xFFF];
+}
+
 void Chip8::fetchOpcode() {
-    opcode = (memory[programCounter] << 8) | memory[programCounter + 1];
+    opcode = static_cast<uint16_t>((memoryAt(programCounter) << 8) | memoryAt(programCounter + 1u));
     programCounter += 2;
 }
 
@@ -220,15 +225,13 @@ void Chip8::execute0xD(uint8_t x, uint8_t y, uint8_t n) {
 
     registers[0xF] = 0; // assume no collision
 
-    for (uint8_t row{0}; row < heightN; ++row) {
-        const uint8_t sprite{memory[indexRegister + row]}; // read sprite row from memory starting at indexRegister
+    // the start position wraps, but pixels past the right or bottom edge are cut off
+    for (int row{0}; row < heightN && yPos + row < HEIGHT; ++row) {
+        const uint8_t sprite{memoryAt(indexRegister + static_cast<std::size_t>(row))}; // read sprite row from memory starting at indexRegister
 
-        for (uint8_t bit{0}; bit < 8; ++bit) {
+        for (int bit{0}; bit < 8 && xPos + bit < WIDTH; ++bit) {
             if (sprite & (0x80 >> bit)) { // check if pixel is set in sprite
-                // updated x/y positions for sprite bit, where WIDTH and HEIGHT considers screen wrap
-                const uint8_t px{static_cast<uint8_t>((xPos + bit) % WIDTH)};
-                const uint8_t py{static_cast<uint8_t>((yPos + row) % HEIGHT)};
-                const std::size_t pixelIndex{static_cast<std::size_t>(py) * WIDTH + px};
+                const std::size_t pixelIndex{static_cast<std::size_t>((yPos + row) * WIDTH + xPos + bit)};
 
                 if (gfx[pixelIndex] == 1) {
                     registers[0xF] = 1; // collision found
@@ -246,13 +249,13 @@ void Chip8::setFrameComplete(bool complete) {
 void Chip8::execute0xE(uint8_t x, uint8_t kk) {
     switch (kk) {
     case 0x9E: {
-        if (keyStates[registers[x]]) {
+        if (keyStates[registers[x] & 0xF]) {
             programCounter += 2;
         }
         break;
     }
     case 0xA1: {
-        if (!keyStates[registers[x]]) {
+        if (!keyStates[registers[x] & 0xF]) {
             programCounter += 2;
         }
         break;
@@ -309,7 +312,7 @@ void Chip8::execute0x8(uint8_t x, uint8_t y, uint8_t n) {
         break;
     }
     default: {
-        throw std::runtime_error("Unknown 0x8 opcode: 0x" + std::to_string(opcode));
+        throw std::runtime_error(std::format("Unknown 0x8 opcode: 0x{:04X}", opcode));
     }
     }
 }
@@ -352,25 +355,25 @@ void Chip8::execute0xF(uint8_t x, uint8_t kk) {
     }
     case 0x33: {
         const uint8_t value{registers[x]};
-        memory[indexRegister] = value / 100;
-        memory[indexRegister + 1] = (value / 10) % 10;
-        memory[indexRegister + 2] = value % 10;
+        memoryAt(indexRegister) = value / 100;
+        memoryAt(indexRegister + 1u) = (value / 10) % 10;
+        memoryAt(indexRegister + 2u) = value % 10;
         break;
     }
     case 0x55: {
         for (std::size_t i{0}; i <= static_cast<std::size_t>(x); ++i) {
-            memory[indexRegister + i] = registers[i];
+            memoryAt(indexRegister + i) = registers[i];
         }
         break;
     }
     case 0x65: {
         for (std::size_t i{0}; i <= static_cast<std::size_t>(x); ++i) {
-            registers[i] = memory[indexRegister + i];
+            registers[i] = memoryAt(indexRegister + i);
         }
         break;
     }
     default: {
-        throw std::runtime_error("Unknown 0xF opcode: 0x" + std::to_string(opcode));
+        throw std::runtime_error(std::format("Unknown 0xF opcode: 0x{:04X}", opcode));
     }
     }
 }
