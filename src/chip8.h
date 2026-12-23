@@ -37,7 +37,6 @@ public:
 
     // display
     std::array<uint8_t, WIDTH * HEIGHT> gfx{};
-    bool drawFlag{false};
 
     // double buffering
     SDL_Texture* frontBuffer{};

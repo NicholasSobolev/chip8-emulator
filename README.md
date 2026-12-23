@@ -2,6 +2,12 @@
 
 A CHIP-8 emulator written in C++20 with SDL3.
 
+| Space Invaders | Tetris |
+| --- | --- |
+| ![Space Invaders gameplay](docs/invaders.gif) | ![Tetris gameplay](docs/tetris.gif) |
+| **Brix** | **UFO** |
+| ![Brix gameplay](docs/brix.gif) | ![UFO gameplay](docs/ufo.gif) |
+
 ## Clone
 
 SDL and the ROMs are git submodules, so clone with `--recurse-submodules`:

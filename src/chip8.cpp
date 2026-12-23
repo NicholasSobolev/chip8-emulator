@@ -195,7 +195,6 @@ void Chip8::decodeAndExecute() {
 void Chip8::execute0x0(uint16_t opcode) {
     if (opcode == 0x00E0) {
         gfx.fill(0);
-        drawFlag = true;
     } else if (opcode == 0x00EE) {
         if (stackPointer == 0) {
             throw std::runtime_error("Stack underflow on return");
@@ -235,7 +234,6 @@ void Chip8::execute0xD(uint8_t x, uint8_t y, uint8_t n) {
                     registers[0xF] = 1; // collision found
                 }
                 gfx[pixelIndex] ^= 1; // xor to display
-                drawFlag = true;
             }
         }
     }
