@@ -62,7 +62,9 @@ void run(const std::string& romPath) {
     Chip8 chip8;
     chip8.loadRom(romPath);
 
-    const int TARGET_FPS{60};
+    // kept in nanoseconds, because rounding to whole milliseconds loses time on every loop
+    const Uint64 TARGET_FPS{60};
+    const Uint64 FRAME_DURATION_NS{SDL_NS_PER_SECOND / TARGET_FPS};
     const int CYCLES_PER_FRAME{9};
 
     // games move sprites by erasing and redrawing them, which makes them blink.
@@ -74,15 +76,13 @@ void run(const std::string& romPath) {
     bool isRunning{true};
     SDL_Event event{};
 
-    Uint64 lastFrameTime{SDL_GetPerformanceCounter()};
+    Uint64 lastFrameTime{SDL_GetTicksNS()};
     Uint64 accumulator{0};
 
     while (isRunning) {
-        Uint64 currentTime{SDL_GetPerformanceCounter()};
-        Uint64 deltaMs{(currentTime - lastFrameTime) * 1000 / SDL_GetPerformanceFrequency()};
-
-        accumulator += deltaMs;
-        const int FRAME_DURATION_MS{1000 / TARGET_FPS};
+        const Uint64 currentTime{SDL_GetTicksNS()};
+        accumulator += currentTime - lastFrameTime;
+        lastFrameTime = currentTime;
 
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
@@ -100,14 +100,14 @@ void run(const std::string& romPath) {
             }
         }
 
-        if (accumulator >= FRAME_DURATION_MS) {
+        if (accumulator >= FRAME_DURATION_NS) {
             // after a stall, catch up one whole frame at a time so the timers keep pace with the CPU
-            while (accumulator >= FRAME_DURATION_MS) {
+            while (accumulator >= FRAME_DURATION_NS) {
                 for (int i{0}; i < CYCLES_PER_FRAME; ++i) {
                     chip8.emulateCycle();
                 }
                 chip8.updateTimers();
-                accumulator -= FRAME_DURATION_MS;
+                accumulator -= FRAME_DURATION_NS;
             }
 
             // redraw every frame, since pixels keep fading even when the game draws nothing
@@ -129,8 +129,6 @@ void run(const std::string& romPath) {
         } else {
             SDL_Delay(1);
         }
-
-        lastFrameTime = currentTime;
     }
 }
 
