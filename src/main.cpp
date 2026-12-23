@@ -5,6 +5,8 @@
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_timer.h>
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
@@ -43,7 +45,12 @@ int main(int argc, char** argv) {
         chip8.initDoubleBuffer(renderer);
 
         const int TARGET_FPS{60};
-        const int CYCLES_PER_FRAME{5};
+        const int CYCLES_PER_FRAME{9};
+
+        // games move sprites by erasing and redrawing them, which makes them blink.
+        // fading pixels out over ~4 frames instead of cutting to black hides the gap
+        const int FADE_PER_FRAME{64};
+        std::array<int, Chip8::WIDTH * Chip8::HEIGHT> brightness{};
 
         bool isRunning{true};
         SDL_Event event{};
@@ -88,19 +95,18 @@ int main(int argc, char** argv) {
                 SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
                 SDL_RenderClear(renderer);
 
-                if (chip8.drawFlag) {
-                    uint32_t* pixels{};
-                    int pitch{};
-                    SDL_LockTexture(chip8.backBuffer, nullptr, reinterpret_cast<void**>(&pixels), &pitch);
-                    for (std::size_t i{0}; i < chip8.gfx.size(); ++i) {
-                        uint8_t pixel{chip8.gfx[i]};
-                        pixels[i] = pixel ? 0xFFFFFFFF : 0xFF000000;
-                    }
-                    SDL_UnlockTexture(chip8.backBuffer);
-
-                    std::swap(chip8.frontBuffer, chip8.backBuffer);
-                    chip8.drawFlag = false;
+                // redraw every frame, since pixels keep fading even when the game draws nothing
+                uint32_t* pixels{};
+                int pitch{};
+                SDL_LockTexture(chip8.backBuffer, nullptr, reinterpret_cast<void**>(&pixels), &pitch);
+                for (std::size_t i{0}; i < chip8.gfx.size(); ++i) {
+                    brightness[i] = chip8.gfx[i] ? 255 : std::max(0, brightness[i] - FADE_PER_FRAME);
+                    const uint32_t level{static_cast<uint32_t>(brightness[i])};
+                    pixels[i] = 0xFF000000 | (level << 16) | (level << 8) | level;
                 }
+                SDL_UnlockTexture(chip8.backBuffer);
+
+                std::swap(chip8.frontBuffer, chip8.backBuffer);
 
                 renderLcdStyle(renderer, chip8.frontBuffer, Chip8::WIDTH, Chip8::HEIGHT, SCALE);
                 SDL_RenderPresent(renderer);
