@@ -25,7 +25,7 @@ git submodule update --init --recursive
 
 ## Build
 
-You need CMake 3.16+ and a C++20 compiler.
+You need CMake 3.16+ and a C++20 compiler with `std::format` (GCC 13+ or Clang 17+).
 
 ```shell
 cmake -S . -B build

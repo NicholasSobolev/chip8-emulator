@@ -1,10 +1,10 @@
 #pragma once
 
 #include <SDL3/SDL_scancode.h>
-#include <SDL3/SDL.h>
 #include <SDL3/SDL_audio.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <random>
 #include <string>
@@ -38,15 +38,6 @@ public:
     // display
     std::array<uint8_t, WIDTH * HEIGHT> gfx{};
 
-    // double buffering
-    SDL_Texture* frontBuffer{};
-    SDL_Texture* backBuffer{};
-    bool frameComplete{false};
-
-    void initDoubleBuffer(SDL_Renderer* renderer);
-    void setFrameComplete(bool complete);
-    void destroyDoubleBuffer();
-
 private:
     std::array<uint8_t, MEMORY_SIZE> memory{};
     std::array<uint8_t, 16> registers{};
@@ -59,6 +50,9 @@ private:
     std::array<bool, 16> keyStates{};
 
     uint16_t opcode{};
+
+    // addresses are 12 bits, so anything past 0xFFF wraps back to 0x000
+    uint8_t& memoryAt(std::size_t address);
 
     // font and opcode helpers
     void fetchOpcode();
