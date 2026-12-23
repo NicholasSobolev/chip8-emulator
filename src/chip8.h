@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SDL3/SDL_scancode.h>
-#include <SDL3/SDL.h>
 #include <SDL3/SDL_audio.h>
 
 #include <array>
@@ -38,15 +37,6 @@ public:
 
     // display
     std::array<uint8_t, WIDTH * HEIGHT> gfx{};
-
-    // double buffering
-    SDL_Texture* frontBuffer{};
-    SDL_Texture* backBuffer{};
-    bool frameComplete{false};
-
-    void initDoubleBuffer(SDL_Renderer* renderer);
-    void setFrameComplete(bool complete);
-    void destroyDoubleBuffer();
 
 private:
     std::array<uint8_t, MEMORY_SIZE> memory{};

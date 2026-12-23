@@ -1,9 +1,7 @@
 #include "chip8.h"
 
-#include <SDL3/SDL_pixels.h>
 #include <SDL3/SDL_audio.h>
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -242,10 +240,6 @@ void Chip8::execute0xD(uint8_t x, uint8_t y, uint8_t n) {
     }
 }
 
-void Chip8::setFrameComplete(bool complete) {
-    frameComplete = complete;
-}
-
 void Chip8::execute0xE(uint8_t x, uint8_t kk) {
     switch (kk) {
     case 0x9E: {
@@ -420,35 +414,6 @@ void Chip8::setKeyUp(const int key) {
     if (key >= 0 && key < 16) {
         keyStates[static_cast<std::size_t>(key)] = false;
     }
-}
-
-void Chip8::initDoubleBuffer(SDL_Renderer* renderer) {
-    frontBuffer = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
-    if (!frontBuffer) {
-        throw std::runtime_error("Failed to create front texture");
-    }
-
-    backBuffer = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
-    if (!backBuffer) {
-        SDL_DestroyTexture(frontBuffer);
-        throw std::runtime_error("Failed to create back texture");
-    }
-
-    uint32_t* pixels{};
-    int pitch{};
-    SDL_LockTexture(backBuffer, nullptr, reinterpret_cast<void**>(&pixels), &pitch);
-    std::fill(pixels, pixels + WIDTH * HEIGHT, 0xFF000000);
-    SDL_UnlockTexture(backBuffer);
-}
-
-void Chip8::destroyDoubleBuffer() {
-    if (backBuffer) {
-        SDL_DestroyTexture(backBuffer);
-    }
-    if (frontBuffer) {
-        SDL_DestroyTexture(frontBuffer);
-    }
-    frontBuffer = backBuffer = nullptr;
 }
 
 int Chip8::getKey(SDL_Scancode scancode) {
